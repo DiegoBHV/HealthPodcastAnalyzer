@@ -1,0 +1,65 @@
+# Archivos compilados y caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribución y empaquetado
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Archivos de pruebas y cobertura (Pytest, Coverage, Tox)
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Bases de datos locales (ej. SQLite en desarrollo)
+*.sqlite3
+*.db
+
+# Archivos de registro (logs)
+*.log
+
+# Editores de código e IDEs (VS Code, PyCharm)
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos del sistema operativo (Windows / macOS)
+Thumbs.db
+.DS_Store
+
+
+inputs/*
+outputs/*
+transcripciones/*
