@@ -1,22 +1,3 @@
-
-def format_segment(segment) -> str:
-    """Convierte una intervención en texto Markdown."""
-
-    if segment.timestamp_end:
-        timestamp = (
-            f"[{segment.timestamp_start} - "
-            f"{segment.timestamp_end}]"
-        )
-    else:
-        timestamp = f"[{segment.timestamp_start}]"
-
-    return (
-        f"{timestamp} **{segment.speaker_id}:** "
-        f"{segment.text}"
-    )
-
-
-
 def format_segment(segment) -> str:
     """Convierte una intervención en texto Markdown."""
 
@@ -37,81 +18,67 @@ def format_segment(segment) -> str:
 def create_chunks(
     segments: list,
     max_chars: int = 12000,
-    overlap_segments: int = 2
+    overlap_segments: int = 2,
+    overlap_max_chars: int = 2000
 ) -> list:
     """
     Divide las intervenciones en fragmentos.
 
-    - No divide intervenciones.
-    - Conserva el orden original.
-    - Añade solapamiento contextual.
-    - Respeta max_chars siempre que sea posible.
+    - No divide intervenciones y conserva el orden.
+    - Solapa hasta overlap_segments intervenciones, siempre que
+      no sumen más de overlap_max_chars.
+    - Cada fragmento aporta al menos una intervención nueva.
 
-    Una intervención individual que supere el límite
-    se conserva completa.
+    Una intervención individual que supere max_chars se conserva completa.
     """
 
     if max_chars <= 0:
         raise ValueError("max_chars debe ser mayor que cero.")
 
-    if overlap_segments < 0:
-        raise ValueError("overlap_segments no puede ser negativo.")
+    if overlap_segments < 0 or overlap_max_chars < 0:
+        raise ValueError("El solapamiento no puede ser negativo.")
 
-    formatted_segments = [
-        format_segment(segment)
-        for segment in segments
-    ]
-
+    formatted = [format_segment(segment) for segment in segments]
+    total = len(segments)
     chunks = []
     start = 0
-    total = len(segments)
 
     while start < total:
 
-        end = start
-        current_length = 0
+        end = start + 1
+        length = len(formatted[start])
 
-        # Construir un fragmento hasta alcanzar el límite.
-        while end < total:
-
-            segment_length = len(formatted_segments[end])
-
-            separator_length = 2 if end > start else 0
-
-            additional_length = (
-                segment_length + separator_length
-            )
-
-            if (
-                end > start
-                and current_length + additional_length > max_chars
-            ):
-                break
-
-            current_length += additional_length
+        while end < total and length + 2 + len(formatted[end]) <= max_chars:
+            length += 2 + len(formatted[end])
             end += 1
 
-        chunk_segments = segments[start:end]
+        text = "\n\n".join(formatted[start:end])
 
         chunks.append({
             "chunk_id": len(chunks) + 1,
-            "segments": chunk_segments,
-            "text": "\n\n".join(
-                formatted_segments[start:end]
-            ),
-            "char_count": len(
-                "\n\n".join(formatted_segments[start:end])
-            )
+            "segments": segments[start:end],
+            "text": text,
+            "char_count": len(text)
         })
 
         if end >= total:
             break
 
-        # Avanzar manteniendo el solapamiento solicitado.
-        next_start = max(
-            start + 1,
-            end - overlap_segments
-        )
+        # Retroceder desde el final para crear el solapamiento.
+        next_start = end
+        overlap_length = 0
+
+        while end - next_start < overlap_segments and next_start - 1 > start:
+            added = len(formatted[next_start - 1]) + 2
+
+            if (
+                overlap_length + added > overlap_max_chars
+                or overlap_length + added + len(formatted[end]) > max_chars
+            ):
+                break
+
+            overlap_length += added
+            next_start -= 1
 
         start = next_start
 

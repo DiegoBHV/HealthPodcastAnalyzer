@@ -5,7 +5,7 @@ from processing.chunker import create_chunks
 
 def main():
 
-    file_path = "inputs/PDC-SYL01 - 9 Hábitos para Mejorar tu Salud y Aumentar tu Felicidad (Doctor Hernández).md"
+    file_path = "inputs/PDC-SYL01.md"
 
     print("\n========== LECTOR DE PODCASTS ==========\n")
 
